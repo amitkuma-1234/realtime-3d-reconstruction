@@ -1,0 +1,26 @@
+[
+  {
+    "name": "TUM fr1_xyz: office desk",
+    "file": "models/fr1_xyz.glb",
+    "summary": {
+      "stream_fps": 12.77,
+      "keyframes": 76,
+      "fused_keyframes": 75,
+      "ms_depth_per_keyframe": 102.4,
+      "triangles": 1461898,
+      "glb_triangles": 299999
+    }
+  },
+  {
+    "name": "TUM fr1_desk: two desks, fast motion",
+    "file": "models/fr1_desk.glb",
+    "summary": {
+      "stream_fps": 8.44,
+      "keyframes": 172,
+      "fused_keyframes": 168,
+      "ms_depth_per_keyframe": 87.0,
+      "triangles": 2929207,
+      "glb_triangles": 300000
+    }
+  }
+]

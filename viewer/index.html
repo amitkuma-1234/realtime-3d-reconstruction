@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Video → 3D | real-time monocular reconstruction</title>
+  <meta name="description" content="3D meshes reconstructed from a single moving camera: monocular SLAM + Depth Anything V2 + TSDF fusion.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Video <span class="arrow">→</span> 3D</h1>
+    <p class="sub">Monocular SLAM poses + AI depth (Depth Anything V2) fused into a coloured mesh. Drag to orbit, pinch to zoom,
+      <em>View in your space</em> on a phone for AR.</p>
+  </header>
+
+  <main>
+    <section class="viewer-card">
+      <model-viewer id="mv" camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer quick-look"
+        shadow-intensity="0" exposure="1.0" environment-image="neutral" interaction-prompt="none"
+        camera-orbit="0deg 80deg auto" field-of-view="45deg" alt="Reconstructed 3D mesh">
+        <button slot="ar-button" class="ar-btn">View in your space</button>
+        <div class="loading" slot="progress-bar"><div class="bar" id="mvbar"></div></div>
+      </model-viewer>
+      <div class="toolbar">
+        <label>Scene
+          <select id="scene"></select>
+        </label>
+        <button id="rotate" class="ghost" aria-pressed="false">Auto-rotate</button>
+        <a id="download" class="ghost" download>Download .glb</a>
+      </div>
+      <dl id="stats" class="stats"></dl>
+    </section>
+
+    <section id="upload" class="card" hidden>
+      <h2>Reconstruct your own video</h2>
+      <p>Walk slowly around a room, desk or object for 10–40 s. Move the camera sideways rather than only rotating
+        it (SLAM needs parallax). Avoid blank walls.</p>
+      <form id="form">
+        <input type="file" id="file" name="video" accept="video/*" capture="environment" required>
+        <label class="inline">Horizontal FOV
+          <input type="number" id="hfov" name="hfov" value="65" min="20" max="150" step="1"> °
+        </label>
+        <button type="submit" id="go">Upload &amp; reconstruct</button>
+      </form>
+      <div id="job" hidden>
+        <div class="progress"><div id="jobbar"></div></div>
+        <p id="jobtext" class="muted"></p>
+      </div>
+    </section>
+
+    <section class="card how">
+      <h2>How it works</h2>
+      <ol>
+        <li><b>Camera tracking</b>: keyframe monocular SLAM (ORB features, PnP, local bundle adjustment), my
+          <a href="https://github.com/amitkuma-1234/monocular-visual-slam">monocular-visual-slam</a> project.</li>
+        <li><b>AI depth</b>: Depth Anything V2 (PyTorch, fp16 on GPU) predicts relative depth on each keyframe.</li>
+        <li><b>Scale alignment</b>: SLAM map points give a few hundred pixels of known depth per keyframe; a robust
+          scale/shift fit plus a smooth local correction make every depth map agree with the SLAM map.</li>
+        <li><b>Filtering</b>: depth edges and pixels that disagree with neighbouring keyframes are dropped.</li>
+        <li><b>Fusion</b>: TSDF volume (Open3D) → marching cubes → mesh → glTF for the web and AR.</li>
+      </ol>
+      <p class="muted">Monocular video has no absolute scale: the mesh is correct up to one global scale factor.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/amitkuma-1234/realtime-3d-reconstruction">Source on GitHub</a>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recon3d"
+version = "1.0.0"
+description = "Real-time 3D reconstruction from a monocular video: SLAM poses + Depth Anything V2 + TSDF fusion"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "vslam @ git+https://github.com/amitkuma-1234/monocular-visual-slam@main",
+  "numpy>=1.24", "scipy>=1.10", "opencv-python-headless>=4.8",
+  "torch>=2.1", "transformers>=4.45", "open3d>=0.18", "trimesh>=4.0",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
+
+[tool.setuptools]
+packages = ["recon3d"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B008", "B905"]  # FastAPI File()/Form() defaults; zip(strict=) is noise for same-length arrays
+
+[tool.ruff.lint.isort]
+known-third-party = ["vslam"]
+known-first-party = ["recon3d"]

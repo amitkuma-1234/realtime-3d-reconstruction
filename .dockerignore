@@ -1,0 +1,10 @@
+.git
+.github
+.pytest_cache
+**/__pycache__
+*.egg-info
+data
+results
+docs
+tests
+viewer/models/*.glb

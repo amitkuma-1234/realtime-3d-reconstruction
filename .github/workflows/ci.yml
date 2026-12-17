@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libgomp1
+      # the tests use a stand-in depth model, so CI does not need PyTorch / Transformers
+      - run: >
+          pip install "vslam @ git+https://github.com/amitkuma-1234/monocular-visual-slam@main"
+          numpy scipy opencv-python-headless open3d trimesh fastapi uvicorn python-multipart
+          pytest httpx ruff
+      - run: ruff check recon3d tests scripts
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t recon3d .
+      - run: |
+          docker run -d -p 8000:8000 --name recon3d recon3d
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && exit 0; sleep 1; done
+          docker logs recon3d; exit 1
+
+  pages:
+    # the viewer (with the demo reconstructions) is published as a static site
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: viewer
+      - id: deploy
+        uses: actions/deploy-pages@v4
