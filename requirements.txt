@@ -7,7 +7,7 @@ opencv-python-headless>=4.8
 torch>=2.1
 transformers>=4.45
 # fusion + export
-open3d>=0.18
+open3d>=0.18,<0.20  # 0.20: ScalableTSDFVolume.integrate produces an empty volume
 trimesh>=4.0
 # API
 fastapi>=0.110
