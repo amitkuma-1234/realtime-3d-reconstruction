@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: sudo apt-get update && sudo apt-get install -y libgl1 libgomp1
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgomp1
       # the tests use a stand-in depth model, so CI does not need PyTorch / Transformers
       - run: >
           pip install "vslam @ git+https://github.com/amitkuma-1234/monocular-visual-slam@main"

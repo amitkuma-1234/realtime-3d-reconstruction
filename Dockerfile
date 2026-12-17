@@ -4,7 +4,7 @@
 FROM python:3.11-slim
 
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
-RUN apt-get update && apt-get install -y --no-install-recommends git libgl1 libgomp1 \
+RUN apt-get update && apt-get install -y --no-install-recommends git libgl1 libegl1 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
